@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>寺田専用 嫁に怒られないためのリマインダー</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #ff6b35;
+      --primary-dark: #e55a2b;
+      --secondary: #004e89;
+      --accent: #ffd166;
+      --danger: #ef476f;
+      --success: #06d6a0;
+      --bg: #fef9ef;
+      --card: #ffffff;
+      --text: #2d3436;
+      --text-light: #636e72;
+      --border: #dfe6e9;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 2rem;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), #ff8c42);
+      color: #fff;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 0.2rem 0.8rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 0.4rem;
+    }
+
+    .header h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .header h1 .small {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .header-sub {
+      font-size: 0.75rem;
+      opacity: 0.8;
+      margin-top: 0.3rem;
+    }
+
+    /* Container */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* Section */
+    .section {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.2rem;
+      margin-top: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Danger level indicator */
+    .danger-meter {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.2rem;
+      margin-top: 1rem;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .danger-meter-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-bottom: 0.6rem;
+    }
+
+    .meter-bar {
+      height: 12px;
+      background: #eee;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 0.4rem;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.5s ease, background 0.5s ease;
+      background: var(--success);
+    }
+
+    .meter-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: color 0.3s;
+    }
+
+    /* Preset buttons */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 0.8rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .preset-btn:active {
+      transform: scale(0.96);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: #fff8f4;
+    }
+
+    .preset-btn .emoji {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    /* Custom task input */
+    .custom-input-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .custom-input-row input {
+      flex: 1;
+      padding: 0.7rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .custom-input-row input:focus {
+      border-color: var(--primary);
+    }
+
+    .add-btn {
+      padding: 0.7rem 1rem;
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .add-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Time setting modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-light);
+      padding: 0.2rem;
+    }
+
+    .modal-task-name {
+      background: #fff8f4;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    /* Time options */
+    .time-type-tabs {
+      display: flex;
+      gap: 0.3rem;
+      margin-bottom: 1rem;
+      background: #f1f2f6;
+      border-radius: 12px;
+      padding: 0.25rem;
+    }
+
+    .time-tab {
+      flex: 1;
+      padding: 0.6rem;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-light);
+      transition: all 0.2s;
+    }
+
+    .time-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .time-panel {
+      display: none;
+    }
+
+    .time-panel.active {
+      display: block;
+    }
+
+    /* Minutes selector */
+    .minutes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .min-btn {
+      padding: 0.8rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .min-btn:hover, .min-btn.selected {
+      border-color: var(--primary);
+      background: #fff8f4;
+      color: var(--primary);
+    }
+
+    /* Time input */
+    .time-input-wrapper {
+      text-align: center;
+    }
+
+    .time-input-wrapper input[type="time"] {
+      font-size: 2rem;
+      padding: 0.8rem 1.5rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      outline: none;
+      width: 100%;
+      max-width: 250px;
+    }
+
+    .time-input-wrapper input[type="time"]:focus {
+      border-color: var(--primary);
+    }
+
+    /* Repeat options */
+    .repeat-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .repeat-btn {
+      padding: 0.5rem 0.8rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .repeat-btn:hover, .repeat-btn.selected {
+      border-color: var(--secondary);
+      background: #eef6ff;
+      color: var(--secondary);
+    }
+
+    /* Confirm button */
+    .confirm-btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 1.2rem;
+      transition: all 0.2s;
+    }
+
+    .confirm-btn:active {
+      transform: scale(0.98);
+    }
+
+    .confirm-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* Active reminders */
+    .reminder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .reminder-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.8rem;
+      border-radius: 14px;
+      background: #f8f9fa;
+      border-left: 4px solid var(--primary);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .reminder-item.urgent {
+      border-left-color: var(--danger);
+      background: #fff5f7;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .reminder-emoji {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .reminder-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .reminder-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reminder-time {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      margin-top: 0.15rem;
+    }
+
+    .reminder-remaining {
+      font-size: 0.7rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .reminder-actions {
+      display: flex;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .done-btn {
+      padding: 0.5rem 0.8rem;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .done-btn:active {
+      transform: scale(0.95);
+    }
+
+    .delete-btn {
+      padding: 0.5rem 0.6rem;
+      background: #f1f2f6;
+      color: var(--text-light);
+      border: none;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    /* History */
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 10px;
+      background: #f0fff4;
+      font-size: 0.82rem;
+      margin-bottom: 0.4rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .history-item .check {
+      color: var(--success);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .history-item .h-name {
+      flex: 1;
+      font-weight: 600;
+      text-decoration: line-through;
+      color: var(--text-light);
+    }
+
+    .history-item .h-time {
+      font-size: 0.7rem;
+      color: #b2bec3;
+    }
+
+    .history-toggle {
+      width: 100%;
+      padding: 0.6rem;
+      background: none;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      margin-top: 0.3rem;
+    }
+
+    .clear-history-btn {
+      width: 100%;
+      padding: 0.5rem;
+      background: none;
+      border: none;
+      font-size: 0.75rem;
+      color: var(--danger);
+      cursor: pointer;
+      margin-top: 0.3rem;
+      font-weight: 600;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-light);
+    }
+
+    .empty-state .big-emoji {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    /* Notification permission banner */
+    .notify-banner {
+      background: linear-gradient(135deg, var(--secondary), #1a6fb5);
+      color: #fff;
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      box-shadow: var(--shadow);
+    }
+
+    .notify-banner.hidden {
+      display: none;
+    }
+
+    .notify-banner-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .notify-banner-text {
+      flex: 1;
+    }
+
+    .notify-banner-text strong {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .notify-banner-text span {
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
+    .notify-allow-btn {
+      padding: 0.5rem 1rem;
+      background: #fff;
+      color: var(--secondary);
+      border: none;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Firing notification overlay */
+    .alert-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(239, 71, 111, 0.95);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: #fff;
+      text-align: center;
+      padding: 2rem;
+      animation: alertPulse 0.5s ease infinite alternate;
+    }
+
+    .alert-overlay.active {
+      display: flex;
+    }
+
+    @keyframes alertPulse {
+      from { background: rgba(239, 71, 111, 0.92); }
+      to { background: rgba(239, 71, 111, 1); }
+    }
+
+    .alert-overlay .alert-emoji {
+      font-size: 5rem;
+      margin-bottom: 1rem;
+      animation: shake 0.3s ease infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    .alert-overlay .alert-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      opacity: 0.9;
+    }
+
+    .alert-overlay .alert-task {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .alert-overlay .alert-msg {
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+
+    .alert-dismiss-btn {
+      padding: 1rem 3rem;
+      background: #fff;
+      color: var(--danger);
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 380px) {
+      .preset-grid {
+        grid-template-columns: 1fr;
+      }
+      .header h1 {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-badge">&#128272; 寺田専用</div>
+    <h1>
+      &#128293; 嫁に怒られないための<span class="small">リマインダー</span>
+    </h1>
+    <p class="header-sub">忘れたら最後...。確実にこなせ、寺田！</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Notification permission -->
+    <div class="notify-banner" id="notifyBanner">
+      <span class="notify-banner-icon">&#128276;</span>
+      <div class="notify-banner-text">
+        <strong>通知を許可してください！</strong>
+        <span>許可しないと忘れて怒られます</span>
+      </div>
+      <button class="notify-allow-btn" onclick="requestNotification()">許可する</button>
+    </div>
+
+    <!-- Danger meter -->
+    <div class="danger-meter">
+      <div class="danger-meter-title">&#9888;&#65039; 嫁の怒りレベル</div>
+      <div class="meter-bar">
+        <div class="meter-fill" id="meterFill" style="width: 0%"></div>
+      </div>
+      <div class="meter-label" id="meterLabel">&#128522; 平和です</div>
+    </div>
+
+    <!-- Active reminders -->
+    <div class="section">
+      <div class="section-title">&#128203; セット中のリマインダー</div>
+      <div id="reminderList" class="reminder-list">
+        <div class="empty-state" id="emptyState">
+          <div class="big-emoji">&#128524;</div>
+          <p>リマインダーがありません<br>下のボタンから追加しよう！</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preset tasks -->
+    <div class="section">
+      <div class="section-title">&#9889; よくあるやつ（タップで追加）</div>
+      <div class="preset-grid">
+        <button class="preset-btn" onclick="openModal('&#127890;','保育園の準備')"><span class="emoji">&#127890;</span>保育園の準備</button>
+        <button class="preset-btn" onclick="openModal('&#128663;','お迎えの時間')"><span class="emoji">&#128663;</span>お迎えの時間</button>
+        <button class="preset-btn" onclick="openModal('&#128465;','ゴミ出し')"><span class="emoji">&#128465;</span>ゴミ出し</button>
+        <button class="preset-btn" onclick="openModal('&#128138;','薬を飲ませる')"><span class="emoji">&#128138;</span>薬を飲ませる</button>
+        <button class="preset-btn" onclick="openModal('&#127769;','寝かしつけ')"><span class="emoji">&#127769;</span>寝かしつけ</button>
+        <button class="preset-btn" onclick="openModal('&#128704;','お風呂')"><span class="emoji">&#128704;</span>お風呂</button>
+        <button class="preset-btn" onclick="openModal('&#127890;','明日の持ち物確認')"><span class="emoji">&#127890;</span>明日の持ち物</button>
+        <button class="preset-btn" onclick="openModal('&#128221;','保育園の連絡帳')"><span class="emoji">&#128221;</span>連絡帳</button>
+        <button class="preset-btn" onclick="openModal('&#128118;','おむつの買い出し')"><span class="emoji">&#128118;</span>おむつ買い出し</button>
+        <button class="preset-btn" onclick="openModal('&#129371;','牛乳・食材の買い出し')"><span class="emoji">&#129371;</span>食材買い出し</button>
+      </div>
+    </div>
+
+    <!-- Custom task -->
+    <div class="section">
+      <div class="section-title">&#9999;&#65039; カスタムで追加</div>
+      <div class="custom-input-row">
+        <input type="text" id="customInput" placeholder="例：洗濯物を取り込む" maxlength="30">
+        <button class="add-btn" onclick="addCustom()">追加</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="section">
+      <div class="section-title">&#9989; 完了した任務</div>
+      <div id="historyList"></div>
+      <button class="history-toggle" id="historyToggle" onclick="toggleHistory()" style="display:none">
+        履歴をもっと見る
+      </button>
+      <button class="clear-history-btn" id="clearHistoryBtn" onclick="clearHistory()" style="display:none">
+        履歴をクリア
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Time Setting Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">&#9200; 時間を設定</div>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-task-name" id="modalTaskName"></div>
+
+      <div class="time-type-tabs">
+        <button class="time-tab active" onclick="switchTab('minutes')" id="tabMinutes">&#9201; ○分後</button>
+        <button class="time-tab" onclick="switchTab('clock')" id="tabClock">&#128336; 時刻</button>
+        <button class="time-tab" onclick="switchTab('repeat')" id="tabRepeat">&#128257; 繰り返し</button>
+      </div>
+
+      <!-- Minutes panel -->
+      <div class="time-panel active" id="panelMinutes">
+        <div class="minutes-grid">
+          <button class="min-btn" onclick="selectMinutes(5)">5分後</button>
+          <button class="min-btn" onclick="selectMinutes(10)">10分後</button>
+          <button class="min-btn" onclick="selectMinutes(15)">15分後</button>
+          <button class="min-btn" onclick="selectMinutes(30)">30分後</button>
+          <button class="min-btn" onclick="selectMinutes(45)">45分後</button>
+          <button class="min-btn" onclick="selectMinutes(60)">1時間後</button>
+        </div>
+      </div>
+
+      <!-- Clock panel -->
+      <div class="time-panel" id="panelClock">
+        <div class="time-input-wrapper">
+          <input type="time" id="clockInput">
+        </div>
+      </div>
+
+      <!-- Repeat panel -->
+      <div class="time-panel" id="panelRepeat">
+        <div class="repeat-options">
+          <button class="repeat-btn" onclick="selectRepeat('daily')">&#128197; 毎日</button>
+          <button class="repeat-btn" onclick="selectRepeat('mon')">月曜</button>
+          <button class="repeat-btn" onclick="selectRepeat('tue')">火曜</button>
+          <button class="repeat-btn" onclick="selectRepeat('wed')">水曜</button>
+          <button class="repeat-btn" onclick="selectRepeat('thu')">木曜</button>
+          <button class="repeat-btn" onclick="selectRepeat('fri')">金曜</button>
+          <button class="repeat-btn" onclick="selectRepeat('sat')">土曜</button>
+          <button class="repeat-btn" onclick="selectRepeat('sun')">日曜</button>
+        </div>
+        <div style="margin-top:0.8rem">
+          <div class="time-input-wrapper">
+            <input type="time" id="repeatTimeInput">
+          </div>
+        </div>
+      </div>
+
+      <button class="confirm-btn" id="confirmBtn" onclick="confirmReminder()">&#128170; セットする！</button>
+    </div>
+  </div>
+
+  <!-- Alert overlay -->
+  <div class="alert-overlay" id="alertOverlay">
+    <div class="alert-emoji">&#128680;</div>
+    <div class="alert-title">これ忘れると怒られるやつです！</div>
+    <div class="alert-task" id="alertTask"></div>
+    <div class="alert-msg" id="alertMsg"></div>
+    <button class="alert-dismiss-btn" onclick="dismissAlert()">&#9989; わかった！やる！</button>
+  </div>
+
+  <script>
+    // ===== State =====
+    let reminders = JSON.parse(localStorage.getItem('terada_reminders') || '[]');
+    let history = JSON.parse(localStorage.getItem('terada_history') || '[]');
+    let currentTask = { emoji: '', name: '' };
+    let selectedTimeType = 'minutes';
+    let selectedMinutes = null;
+    let selectedRepeat = null;
+    let alertQueue = [];
+    let alertAudio = null;
+    let historyExpanded = false;
+
+    const warningMessages = [
+      '🔥 これ忘れると怒られるやつです！',
+      '⚠️ 寺田！これ忘れたらマジでヤバい！',
+      '💢 今すぐやらないと寺田家が危険！',
+      '😱 忘れたら今夜のご飯抜きかも…！',
+      '🚨 至急対応！嫁のご機嫌に関わります！',
+      '💣 これスルーしたら爆発案件です！',
+      '😤 「また忘れたの？」って言われるよ？',
+      '🏃 今すぐ動け寺田！',
+    ];
+
+    // ===== Audio =====
+    function createBeepSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const playBeep = (freq, startTime, duration) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.frequency.value = freq;
+          osc.type = 'square';
+          gain.gain.setValueAtTime(0.3, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+          osc.start(startTime);
+          osc.stop(startTime + duration);
+        };
+        const now = ctx.currentTime;
+        playBeep(800, now, 0.15);
+        playBeep(1000, now + 0.2, 0.15);
+        playBeep(800, now + 0.4, 0.15);
+        playBeep(1200, now + 0.6, 0.3);
+      } catch (e) {}
+    }
+
+    // ===== Notification =====
+    function requestNotification() {
+      if (!('Notification' in window)) {
+        alert('このブラウザは通知に対応していません');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          document.getElementById('notifyBanner').classList.add('hidden');
+        }
+      });
+    }
+
+    function checkNotificationBanner() {
+      if (!('Notification' in window) || Notification.permission === 'granted') {
+        document.getElementById('notifyBanner').classList.add('hidden');
+      }
+    }
+
+    function sendNotification(task) {
+      const msg = warningMessages[Math.floor(Math.random() * warningMessages.length)];
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('寺田！忘れてないか！？', {
+          body: `${task.emoji} ${task.name}\n${msg}`,
+          icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🚨</text></svg>',
+          requireInteraction: true,
+        });
+      }
+    }
+
+    // ===== Modal =====
+    function openModal(emoji, name) {
+      currentTask = { emoji, name };
+      document.getElementById('modalTaskName').textContent = `${emoji} ${name}`;
+      document.getElementById('modalOverlay').classList.add('active');
+      selectedMinutes = null;
+      selectedRepeat = null;
+      switchTab('minutes');
+      clearSelected('.min-btn');
+      clearSelected('.repeat-btn');
+      document.getElementById('clockInput').value = '';
+      document.getElementById('repeatTimeInput').value = '';
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    function closeModalOutside(e) {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    }
+
+    function switchTab(type) {
+      selectedTimeType = type;
+      document.querySelectorAll('.time-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.time-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab' + capitalize(type)).classList.add('active');
+      document.getElementById('panel' + capitalize(type)).classList.add('active');
+    }
+
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function selectMinutes(min) {
+      selectedMinutes = min;
+      clearSelected('.min-btn');
+      event.target.classList.add('selected');
+    }
+
+    function selectRepeat(val) {
+      selectedRepeat = val;
+      clearSelected('.repeat-btn');
+      event.target.classList.add('selected');
+    }
+
+    function clearSelected(selector) {
+      document.querySelectorAll(selector).forEach(b => b.classList.remove('selected'));
+    }
+
+    // ===== Confirm & Create Reminder =====
+    function confirmReminder() {
+      const now = Date.now();
+      let triggerTime = null;
+      let repeatInfo = null;
+      let timeLabel = '';
+
+      if (selectedTimeType === 'minutes') {
+        if (!selectedMinutes) { alert('時間を選んでください！'); return; }
+        triggerTime = now + selectedMinutes * 60 * 1000;
+        timeLabel = `${selectedMinutes}分後`;
+      } else if (selectedTimeType === 'clock') {
+        const val = document.getElementById('clockInput').value;
+        if (!val) { alert('時刻を入力してください！'); return; }
+        const [h, m] = val.split(':').map(Number);
+        const target = new Date();
+        target.setHours(h, m, 0, 0);
+        if (target.getTime() <= now) target.setDate(target.getDate() + 1);
+        triggerTime = target.getTime();
+        timeLabel = val;
+      } else if (selectedTimeType === 'repeat') {
+        if (!selectedRepeat) { alert('繰り返しパターンを選んでください！'); return; }
+        const rTime = document.getElementById('repeatTimeInput').value;
+        if (!rTime) { alert('時刻を入力してください！'); return; }
+        repeatInfo = { pattern: selectedRepeat, time: rTime };
+        triggerTime = getNextRepeatTime(selectedRepeat, rTime);
+        const dayLabels = { daily:'毎日', mon:'毎週月曜', tue:'毎週火曜', wed:'毎週水曜', thu:'毎週木曜', fri:'毎週金曜', sat:'毎週土曜', sun:'毎週日曜' };
+        timeLabel = `${dayLabels[selectedRepeat]} ${rTime}`;
+      }
+
+      const reminder = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        emoji: currentTask.emoji,
+        name: currentTask.name,
+        triggerTime,
+        timeLabel,
+        repeat: repeatInfo,
+        created: now,
+      };
+
+      reminders.push(reminder);
+      saveReminders();
+      renderReminders();
+      updateMeter();
+      closeModal();
+    }
+
+    function getNextRepeatTime(pattern, timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      const now = new Date();
+      const target = new Date();
+      target.setHours(h, m, 0, 0);
+
+      if (pattern === 'daily') {
+        if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+        return target.getTime();
+      }
+
+      const dayMap = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+      const targetDay = dayMap[pattern];
+      const currentDay = now.getDay();
+      let diff = targetDay - currentDay;
+      if (diff < 0) diff += 7;
+      if (diff === 0 && target.getTime() <= now.getTime()) diff = 7;
+      target.setDate(target.getDate() + diff);
+      return target.getTime();
+    }
+
+    // ===== Custom Task =====
+    function addCustom() {
+      const input = document.getElementById('customInput');
+      const val = input.value.trim();
+      if (!val) { alert('タスク名を入力してください！'); return; }
+      openModal('📝', val);
+      input.value = '';
+    }
+
+    // ===== Rendering =====
+    function renderReminders() {
+      const list = document.getElementById('reminderList');
+      const empty = document.getElementById('emptyState');
+
+      if (reminders.length === 0) {
+        list.innerHTML = '';
+        list.appendChild(createEmptyState());
+        return;
+      }
+
+      list.innerHTML = '';
+      reminders.sort((a, b) => a.triggerTime - b.triggerTime);
+
+      reminders.forEach(r => {
+        const item = document.createElement('div');
+        item.className = 'reminder-item';
+        const remaining = r.triggerTime - Date.now();
+        if (remaining < 10 * 60 * 1000) item.classList.add('urgent');
+
+        const repeatBadge = r.repeat ? ' 🔁' : '';
+
+        item.innerHTML = `
+          <span class="reminder-emoji">${r.emoji}</span>
+          <div class="reminder-info">
+            <div class="reminder-name">${r.name}${repeatBadge}</div>
+            <div class="reminder-time">${r.timeLabel}</div>
+            <div class="reminder-remaining" data-id="${r.id}"></div>
+          </div>
+          <div class="reminder-actions">
+            <button class="done-btn" onclick="completeReminder('${r.id}')">&#9989; 完了</button>
+            <button class="delete-btn" onclick="deleteReminder('${r.id}')">&#128465;</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function createEmptyState() {
+      const div = document.createElement('div');
+      div.className = 'empty-state';
+      div.id = 'emptyState';
+      div.innerHTML = '<div class="big-emoji">&#128524;</div><p>リマインダーがありません<br>下のボタンから追加しよう！</p>';
+      return div;
+    }
+
+    function updateRemainingTimes() {
+      reminders.forEach(r => {
+        const el = document.querySelector(`.reminder-remaining[data-id="${r.id}"]`);
+        if (!el) return;
+        const diff = r.triggerTime - Date.now();
+        if (diff <= 0) {
+          el.textContent = '⏰ 時間です！';
+          el.style.color = 'var(--danger)';
+        } else {
+          el.textContent = `あと ${formatDiff(diff)}`;
+        }
+      });
+    }
+
+    function formatDiff(ms) {
+      const sec = Math.floor(ms / 1000);
+      if (sec < 60) return `${sec}秒`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}分`;
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return `${h}時間${m > 0 ? m + '分' : ''}`;
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const toggle = document.getElementById('historyToggle');
+      const clearBtn = document.getElementById('clearHistoryBtn');
+
+      if (history.length === 0) {
+        list.innerHTML = '<div class="empty-state" style="padding:1rem"><p style="font-size:0.8rem;color:var(--text-light)">まだ完了した任務はありません</p></div>';
+        toggle.style.display = 'none';
+        clearBtn.style.display = 'none';
+        return;
+      }
+
+      const sorted = [...history].reverse();
+      const show = historyExpanded ? sorted : sorted.slice(0, 3);
+
+      list.innerHTML = '';
+      show.forEach(h => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        const d = new Date(h.completedAt);
+        const time = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        item.innerHTML = `<span class="check">&#10003;</span><span class="h-name">${h.emoji} ${h.name}</span><span class="h-time">${time}</span>`;
+        list.appendChild(item);
+      });
+
+      toggle.style.display = history.length > 3 ? 'block' : 'none';
+      toggle.textContent = historyExpanded ? '▲ 閉じる' : `▼ もっと見る（${history.length}件）`;
+      clearBtn.style.display = history.length > 0 ? 'block' : 'none';
+    }
+
+    function toggleHistory() {
+      historyExpanded = !historyExpanded;
+      renderHistory();
+    }
+
+    // ===== Actions =====
+    function completeReminder(id) {
+      const idx = reminders.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const r = reminders[idx];
+
+      history.push({
+        emoji: r.emoji,
+        name: r.name,
+        completedAt: Date.now(),
+      });
+      saveHistory();
+
+      if (r.repeat) {
+        r.triggerTime = getNextRepeatTime(r.repeat.pattern, r.repeat.time);
+        saveReminders();
+      } else {
+        reminders.splice(idx, 1);
+        saveReminders();
+      }
+
+      renderReminders();
+      renderHistory();
+      updateMeter();
+    }
+
+    function deleteReminder(id) {
+      reminders = reminders.filter(r => r.id !== id);
+      saveReminders();
+      renderReminders();
+      updateMeter();
+    }
+
+    function clearHistory() {
+      if (!confirm('完了履歴をクリアしますか？')) return;
+      history = [];
+      saveHistory();
+      renderHistory();
+    }
+
+    // ===== Danger Meter =====
+    function updateMeter() {
+      const fill = document.getElementById('meterFill');
+      const label = document.getElementById('meterLabel');
+      const overdue = reminders.filter(r => r.triggerTime < Date.now()).length;
+      const total = reminders.length;
+
+      let pct = 0;
+      if (total > 0) {
+        const urgentCount = reminders.filter(r => (r.triggerTime - Date.now()) < 15 * 60 * 1000).length;
+        pct = Math.min(100, (overdue * 40) + (urgentCount * 15) + (total * 5));
+      }
+
+      fill.style.width = pct + '%';
+
+      if (pct === 0) {
+        fill.style.background = 'var(--success)';
+        label.textContent = '😊 平和です';
+        label.style.color = 'var(--success)';
+      } else if (pct < 30) {
+        fill.style.background = 'var(--accent)';
+        label.textContent = '😐 ちょっと気をつけて';
+        label.style.color = '#e6a700';
+      } else if (pct < 60) {
+        fill.style.background = 'var(--primary)';
+        label.textContent = '😰 忘れ物注意！';
+        label.style.color = 'var(--primary)';
+      } else {
+        fill.style.background = 'var(--danger)';
+        label.textContent = '🔥 今すぐ動け寺田！！';
+        label.style.color = 'var(--danger)';
+      }
+    }
+
+    // ===== Alert =====
+    function fireAlert(reminder) {
+      createBeepSound();
+      sendNotification(reminder);
+
+      const overlay = document.getElementById('alertOverlay');
+      const msg = warningMessages[Math.floor(Math.random() * warningMessages.length)];
+      document.getElementById('alertTask').textContent = `${reminder.emoji} ${reminder.name}`;
+      document.getElementById('alertMsg').textContent = msg;
+      overlay.classList.add('active');
+    }
+
+    function dismissAlert() {
+      document.getElementById('alertOverlay').classList.remove('active');
+      if (alertQueue.length > 0) {
+        const next = alertQueue.shift();
+        setTimeout(() => fireAlert(next), 500);
+      }
+    }
+
+    // ===== Timer Check =====
+    function checkReminders() {
+      const now = Date.now();
+      const toFire = [];
+
+      reminders.forEach(r => {
+        if (r.triggerTime <= now && !r.fired) {
+          r.fired = true;
+          toFire.push(r);
+
+          if (r.repeat) {
+            r.triggerTime = getNextRepeatTime(r.repeat.pattern, r.repeat.time);
+            r.fired = false;
+          }
+        }
+      });
+
+      if (toFire.length > 0) {
+        saveReminders();
+        renderReminders();
+        updateMeter();
+
+        const first = toFire.shift();
+        alertQueue.push(...toFire);
+        fireAlert(first);
+      }
+
+      updateRemainingTimes();
+      updateMeter();
+    }
+
+    // ===== Storage =====
+    function saveReminders() {
+      localStorage.setItem('terada_reminders', JSON.stringify(reminders));
+    }
+
+    function saveHistory() {
+      localStorage.setItem('terada_history', JSON.stringify(history));
+    }
+
+    // ===== Init =====
+    function init() {
+      checkNotificationBanner();
+      // Reset fired flags on load for non-repeat past reminders
+      reminders.forEach(r => {
+        if (r.fired && !r.repeat) {
+          // keep fired
+        } else if (r.repeat) {
+          if (r.triggerTime <= Date.now()) {
+            r.triggerTime = getNextRepeatTime(r.repeat.pattern, r.repeat.time);
+          }
+          r.fired = false;
+        }
+      });
+      saveReminders();
+      renderReminders();
+      renderHistory();
+      updateMeter();
+      setInterval(checkReminders, 1000);
+    }
+
+    // Enter key on custom input
+    document.getElementById('customInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addCustom();
+    });
+
+    init();
+  </script>
+</body>
+</html>
